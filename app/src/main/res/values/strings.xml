@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">锤子图标 · 免费开源版</string>
+    <string name="about_entry">为什么我要做这个免费开源软件</string>
+    <string name="statement">交钱才让进应用，美名其曰捐赠，实际为买断制。购买应用后消费者免费传图标，符合锤子科技公开的应用规范，却因为网络土皇帝，自己不喜欢而下架，理由千奇百怪，群里一问就漏嘴，急了就禁言跳脚乱骂。如此虚伪，这就是你们的低劣品性。有的作者随便上传违规应用，有的作者图标明显不符合锤子风格，为什么畅通无阻？是你们的熟人吗？还是说我的保护费没交够？</string>
+    <string name="search_hint">搜索应用名称或包名</string>
+    <string name="icon_source">图标来源：ODDSTEP/smartisan-icons</string>
+    <string name="loading">加载中…</string>
+    <string name="pin_shortcut">创建桌面快捷方式</string>
+    <string name="copy_url">复制图标直链</string>
+    <string name="open_app">打开应用</string>
+    <string name="no_result">没有找到匹配的应用</string>
+</resources>
