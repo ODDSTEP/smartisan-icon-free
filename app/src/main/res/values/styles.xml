@@ -1,8 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="AppTheme" parent="android:Theme.Material.Light.DarkActionBar">
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:colorPrimary">#D32F2F</item>
-        <item name="android:colorPrimaryDark">#B71C1C</item>
+        <item name="android:colorPrimaryDark">#FFFFFF</item>
         <item name="android:colorAccent">#D32F2F</item>
-        <item name="android:windowBackground">#F5F5F5</item>
+        <item name="android:windowBackground">#F1F1F1</item>
+        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="AppThemeDark" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#D32F2F</item>
+        <item name="android:colorPrimaryDark">#1E1E1E</item>
+        <item name="android:colorAccent">#D32F2F</item>
+        <item name="android:windowBackground">#161616</item>
+        <item name="android:statusBarColor">#1E1E1E</item>
+        <item name="android:navigationBarColor">#1E1E1E</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 </resources>

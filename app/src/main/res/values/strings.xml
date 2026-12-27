@@ -1,12 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">锤子图标 · 免费开源版</string>
+    <string name="app_name">Smartisan Icon</string>
+
+    <!-- 关于页（按需求修改标题、入口与内容） -->
     <string name="about_entry">为什么我要做这个免费开源软件</string>
     <string name="statement">交钱才让进应用，美名其曰捐赠，实际为买断制。购买应用后消费者免费传图标，符合锤子科技公开的应用规范，却因为网络土皇帝，自己不喜欢而下架，理由千奇百怪，群里一问就漏嘴，急了就禁言跳脚乱骂。如此虚伪，这就是你们的低劣品性。有的作者随便上传违规应用，有的作者图标明显不符合锤子风格，为什么畅通无阻？是你们的熟人吗？还是说我的保护费没交够？</string>
-    <string name="search_hint">搜索应用名称或包名</string>
-    <string name="icon_source">图标来源：ODDSTEP/smartisan-icons</string>
-    <string name="loading">加载中…</string>
-    <string name="pin_shortcut">创建桌面快捷方式</string>
-    <string name="copy_url">复制图标直链</string>
-    <string name="open_app">打开应用</string>
-    <string name="no_result">没有找到匹配的应用</string>
+    <string name="about_version">版本 %s</string>
+    <string name="about_copyright">图标版权归原作者与 Smartisan 所有。本版本为独立免费开源实现，不收集任何账号信息，不设登录与付费门槛。</string>
+
+    <!-- 底部导航 -->
+    <string name="nav_apps">应用</string>
+    <string name="nav_ranking">排行榜</string>
+    <string name="nav_mine">我的</string>
+
+    <!-- 应用页 -->
+    <string name="apps_title">应用</string>
+    <string name="apps_subtab_installed">手机应用</string>
+    <string name="apps_subtab_gallery">在线图标库</string>
+    <string name="apps_search_placeholder_gallery">搜索图标名称、包名或拼音</string>
+    <string name="apps_search_placeholder_installed">搜索应用名称、包名或拼音</string>
+    <string name="apps_search_cd">搜索</string>
+    <string name="common_clear_search">清空搜索</string>
+    <string name="common_retry">重试</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_ok">知道了</string>
+    <string name="common_confirm">确定</string>
+    <string name="common_loading">加载中…</string>
+    <string name="common_processing">正在处理…</string>
+    <string name="common_back_cd">返回</string>
+
+    <!-- 在线图标库 -->
+    <string name="gallery_category_all">全部分类</string>
+    <string name="gallery_category_all_dropdown">全部分类 ▾</string>
+    <string name="gallery_title_all">全部图标</string>
+    <string name="gallery_title_with_count">%1$s · %2$d 枚</string>
+    <string name="gallery_empty">没有找到图标</string>
+    <string name="gallery_refresh">刷新</string>
+    <string name="gallery_updating">更新中…</string>
+    <string name="gallery_catalog_loading">正在加载图标目录…</string>
+    <string name="gallery_top_button">↑ 顶部</string>
+    <string name="gallery_screen_title">图标库</string>
+
+    <!-- 图标详情 / 应用图标 -->
+    <string name="icon_detail_title">图标详情</string>
+    <string name="icon_detail_status_published">已发布</string>
+    <string name="icon_detail_section_basic">图标基础信息</string>
+    <string name="icon_detail_section_author">作者信息</string>
+    <string name="icon_detail_section_variants">候选样式</string>
+    <string name="icon_detail_label_app">关联应用</string>
+    <string name="icon_detail_label_name">图标名称</string>
+    <string name="icon_detail_label_packages">关联包名</string>
+    <string name="icon_detail_label_packages_copy">复制</string>
+    <string name="icon_detail_label_size">图标尺寸</string>
+    <string name="icon_detail_size_px">%1$d × %2$d 像素</string>
+    <string name="icon_detail_format_label">图像规格</string>
+    <string name="icon_detail_alpha_label">透明通道</string>
+    <string name="icon_detail_alpha_default">RGBA (8-bit 含 Alpha 透明通道)</string>
+    <string name="icon_detail_label_status">资源状态</string>
+    <string name="icon_detail_source_type_label">来源类型</string>
+    <string name="icon_detail_creator_official">Smartisan 官方设计组</string>
+    <string name="icon_detail_creator_community">社区创作者</string>
+    <string name="icon_detail_label_creator">创作者</string>
+    <string name="icon_detail_resource_id">资源标识 (ID)</string>
+    <string name="icon_detail_copy_id">复制 ID</string>
+    <string name="icon_detail_toast_copied_id">已复制：%s</string>
+    <string name="icon_detail_set_default">设为默认</string>
+    <string name="icon_detail_default_set">已设为默认</string>
+    <string name="icon_detail_toast_set_default">已设为默认图标，导出图标包时将使用此样式</string>
+    <string name="icon_detail_pick_subtitle">为「%1$s」选择图标\n包名：%2$s</string>
+    <string name="icon_detail_category_label">所属分类</string>
+    <string name="icon_detail_download_png">保存高清原图</string>
+    <string name="icon_detail_saved_png">已保存到相册 Pictures/SmartisanIcon</string>
+
+    <string name="variants_title">应用图标</string>
+    <string name="variants_group_title">可选图标样式</string>
+    <string name="variants_group_count">共 %d 款样式</string>
+    <string name="variants_group_empty">暂无样式</string>
+    <string name="variants_default_icon_name">拟物图标</string>
+    <string name="variants_origin_official">官方</string>
+    <string name="variants_origin_community">社区</string>
+    <string name="variants_tag_applied">当前选用</string>
+    <string name="variants_tag_recommended">默认推荐</string>
+    <string name="variants_submit_title">从图库选择图标</string>
+    <string name="variants_submit_desc">从在线图库或本机相册中挑选图标，立即应用到该应用。</string>
+
+    <!-- 排行榜 -->
+    <string name="ranking_title">排行榜</string>
+    <string name="ranking_tab_requests">未适配排行</string>
+    <string name="ranking_tab_contributors">贡献榜</string>
+    <string name="ranking_period_all">总榜</string>
+    <string name="ranking_period_month">本月</string>
+    <string name="ranking_search_apps_hint">搜索应用名或包名</string>
+    <string name="ranking_search_creators_hint">搜索创作者昵称</string>
+    <string name="ranking_requests_open">暂未适配</string>
+    <string name="ranking_requests_completed">已完成适配</string>
+    <string name="ranking_requests_empty_title">暂时没有求图请求</string>
+    <string name="ranking_requests_empty_desc">所有本机应用均已收录至图标库，或可在「未适配应用」中查看。</string>
+
+    <!-- 未适配应用 / 求图 -->
+    <string name="unadapted_title">未适配应用</string>
+    <string name="unadapted_action_request">请求适配</string>
+    <string name="unadapted_action_requested">已申请</string>
+    <string name="unadapted_action_support">支持适配</string>
+    <string name="unadapted_badge_unadapted">未适配</string>
+    <string name="unadapted_badge_requested">已申请适配</string>
+    <string name="unadapted_action_link_existing">从图库选择已有图标关联</string>
+    <string name="unadapted_meta_name">应用名称</string>
+    <string name="unadapted_meta_package">应用包名</string>
+    <string name="unadapted_meta_activity">入口组件</string>
+    <string name="unadapted_meta_status">收录状态</string>
+    <string name="unadapted_status_unlisted">尚未收录至在线图库</string>
+    <string name="unadapted_toast_supported">已支持该适配请求</string>
+    <string name="unadapted_guide_title">共创与求图说明</string>
+    <string name="unadapted_guide_body">本版本所有数据均保存在本机，无需登录。对未收录应用可点击「支持适配」记录本地支持人数，或直接「从图库选择已有图标关联」/ 上传本地图标立即完成适配，生成的图标包会直接包含这些关联。</string>
+
+    <!-- 我的 -->
+    <string name="mine_title">我的</string>
+    <string name="mine_guest_title">欢迎使用</string>
+    <string name="mine_offline_profile_title">本机用户</string>
+    <string name="mine_offline_profile_subtitle">免费开源版 · 无需登录，全部功能直接可用</string>
+    <string name="mine_badge_free">免费开源</string>
+    <string name="mine_stat_icons">收录图标</string>
+    <string name="mine_stat_adapted">本机已适配</string>
+    <string name="mine_group_cocreation">图标共创</string>
+    <string name="mine_row_submit_title">上传图标</string>
+    <string name="mine_row_submit_sub">从相册导入图标并关联到本机应用</string>
+    <string name="mine_row_works_title">我的投稿</string>
+    <string name="mine_row_works_sub">本机图标上传与自定义关联记录</string>
+    <string name="mine_row_requests_title">适配申请</string>
+    <string name="mine_row_requests_sub">查看未适配应用处理进度</string>
+    <string name="mine_row_iconpack_title">我的图标包</string>
+    <string name="mine_row_iconpack_sub">为已适配的本机应用生成专属图标包</string>
+    <string name="mine_group_settings">设置与帮助</string>
+    <string name="mine_row_theme_title">外观模式</string>
+    <string name="mine_row_theme_sub">支持浅色、深色或自动跟随系统</string>
+    <string name="mine_row_language_title">应用语言</string>
+    <string name="mine_row_language_sub">当前语言：简体中文</string>
+    <string name="mine_row_cache_title">图标缓存</string>
+    <string name="mine_row_cache_sub">查看占用并清理图库缩略图缓存</string>
+    <string name="mine_row_update_title">检查更新</string>
+    <string name="mine_row_update_sub">检查应用升级与图标目录 · v%1$s</string>
+    <string name="mine_row_about_title">为什么我要做这个免费开源软件</string>
+    <string name="mine_row_about_sub">本软件的开发初衷、前因后果与完整记录</string>
+    <string name="mine_cache_dialog_title">图标缓存管理</string>
+    <string name="mine_cache_clear_btn">清理缩略图</string>
+    <string name="mine_cache_cleared_toast">已释放 %s 缩略图缓存</string>
+    <string name="mine_offline_footer">已内置离线图标目录；网络不可用时仍可搜索，已缓存的图标与图标包照常使用。</string>
+
+    <!-- 我的图标包 -->
+    <string name="iconpack_title">我的图标包</string>
+    <string name="iconpack_not_installed">图标包未安装</string>
+    <string name="iconpack_installed_ver">已安装 v%d</string>
+    <string name="iconpack_generated_ver">已生成 v%1$d · %2$s</string>
+    <string name="iconpack_counts_ready">本机 %1$d 个应用 · 已适配 %2$d · 未适配 %3$d</string>
+    <string name="iconpack_new_adapted_title">检测到新增 %d 个已适配应用</string>
+    <string name="iconpack_new_adapted_desc">建议重新生成图标包，将新增已适配应用的图标写入安装包。</string>
+    <string name="iconpack_btn_generate">生成图标包</string>
+    <string name="iconpack_btn_generating">生成中…</string>
+    <string name="iconpack_btn_cancel_gen">取消生成</string>
+    <string name="iconpack_btn_regenerate">重新生成</string>
+    <string name="iconpack_btn_regenerate_update">重新生成并更新图标包</string>
+    <string name="iconpack_btn_install">安装图标包</string>
+    <string name="iconpack_btn_install_update">安装更新</string>
+    <string name="iconpack_btn_export_apk">导出 APK</string>
+    <string name="iconpack_export_success">APK 已导出</string>
+    <string name="iconpack_export_failed">导出失败</string>
+    <string name="iconpack_perm_open_settings">请在系统设置中允许从本应用安装应用（安装图标包 APK）</string>
+    <string name="iconpack_usage_hint">安装后，在锤子桌面「设置 → 图标」或 Nova / Lawnchair 的「图标包 / 图标样式」中选择「Smartisan Icon Pack」。覆盖安装后如仍显示旧图标，可重新应用图标包或重启桌面。生成过程完全在本机完成，不上传任何信息。</string>
+
+    <!-- 上传图标 -->
+    <string name="upload_title">上传图标</string>
+    <string name="upload_pick_image">选择图片</string>
+    <string name="upload_target_app">关联应用</string>
+    <string name="upload_target_hint">点击选择要应用此图标的目标应用</string>
+    <string name="upload_save_btn">保存并应用到本机</string>
+    <string name="upload_saved_toast">已保存本地图标并应用到目标应用</string>
+    <string name="upload_pick_target_first">请先选择目标应用</string>
+    <string name="upload_pick_image_first">请先选择图片</string>
+    <string name="upload_my_uploads">已导入的本机图标</string>
 </resources>

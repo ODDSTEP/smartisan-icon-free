@@ -1,214 +1,265 @@
 package com.oddstep.smartisaniconfree;
 
-import android.app.AlertDialog;
-import android.content.ClipData;
-import android.content.ClipboardManager;
-import android.content.Context;
+import android.app.Activity;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
-import android.graphics.Bitmap;
-import android.graphics.drawable.BitmapDrawable;
-import android.graphics.drawable.Drawable;
+import android.net.Uri;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.content.pm.ShortcutInfo;
-import android.content.pm.ShortcutManager;
-import android.graphics.drawable.Icon;
-import android.text.Editable;
-import android.text.TextWatcher;
-import android.view.LayoutInflater;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
-import android.widget.Button;
-import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.ListView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
-public class MainActivity extends android.app.Activity {
+/** 主容器：底部 3 Tab（应用 / 排行榜 / 我的）+ 子页面页面栈。 */
+public class MainActivity extends Activity {
 
-    private final ExecutorService IO = Executors.newFixedThreadPool(6);
-    private final Handler MAIN = new Handler(Looper.getMainLooper());
-    private final List<AppInfo> allApps = new ArrayList<>();
-    private final List<AppInfo> visibleApps = new ArrayList<>();
-    private AppAdapter adapter;
+    private FrameLayout contentFrame;
+    private LinearLayout bottomNav;
+    private final TextView[] tabLabels = new TextView[3];
+    private final ImageView[] tabIcons = new ImageView[3];
+    private final Page[] tabPages = new Page[3];
+
+    private int currentTab = 0;
+    private final List<Page> backStack = new ArrayList<>();
+    private String pendingTabSubTab = null;
+
+    public interface ActivityResultCallback {
+        void onResult(int resultCode, Intent data);
+    }
+
+    private int nextReqCode = 9100;
+    private final java.util.Map<Integer, ActivityResultCallback> resultCallbacks = new java.util.HashMap<>();
+
+    public void startForResult(Intent intent, ActivityResultCallback cb) {
+        int code = nextReqCode++;
+        if (nextReqCode > 20000) nextReqCode = 9100;
+        resultCallbacks.put(code, cb);
+        try {
+            startActivityForResult(intent, code);
+        } catch (Exception e) {
+            resultCallbacks.remove(code);
+            Ui.toast(this, "无法打开系统选择器：" + e.getMessage());
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        ActivityResultCallback cb = resultCallbacks.remove(requestCode);
+        if (cb != null) cb.onResult(resultCode, data);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Ui.applyWindowTheme(this);
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
-        setTitle(R.string.app_name);
 
-        Button btnAbout = findViewById(R.id.btn_about);
-        btnAbout.setOnClickListener(v -> startActivity(new Intent(this, AboutActivity.class)));
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Ui.pageBg(this));
 
-        EditText search = findViewById(R.id.et_search);
-        search.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
-                filter(s.toString());
+        contentFrame = new FrameLayout(this);
+        root.addView(contentFrame, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        bottomNav = buildBottomNav();
+        root.addView(bottomNav, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 62)));
+
+        setContentView(root);
+        switchTab(0, false);
+
+        Catalog.get().ensureLoaded(this, new Catalog.Callback() {
+            @Override public void onReady(Catalog catalog) {
+                for (Page p : tabPages) if (p != null) p.onCatalogUpdated();
+                for (Page p : new ArrayList<>(backStack)) p.onCatalogUpdated();
             }
-            @Override public void afterTextChanged(Editable s) {}
-        });
-
-        loadInstalledApps();
-        adapter = new AppAdapter();
-        ListView list = findViewById(R.id.lv_apps);
-        list.setAdapter(adapter);
-        list.setOnItemClickListener((parent, view, position, id) -> showAppDialog(visibleApps.get(position)));
-    }
-
-    private void loadInstalledApps() {
-        PackageManager pm = getPackageManager();
-        Intent main = new Intent(Intent.ACTION_MAIN, null);
-        main.addCategory(Intent.CATEGORY_LAUNCHER);
-        List<ResolveInfo> resolved = pm.queryIntentActivities(main, 0);
-        Set<String> seen = new HashSet<>();
-        for (ResolveInfo ri : resolved) {
-            String pkg = ri.activityInfo.packageName;
-            if (!seen.add(pkg) || pkg.equals(getPackageName())) continue;
-            Drawable icon = ri.loadIcon(pm);
-            String label = ri.loadLabel(pm).toString();
-            allApps.add(new AppInfo(label, pkg, icon));
-        }
-        Collections.sort(allApps, Comparator.comparing(a -> a.label.toLowerCase(Locale.ROOT)));
-        visibleApps.addAll(allApps);
-    }
-
-    private void filter(String query) {
-        String q = query.trim().toLowerCase(Locale.ROOT);
-        visibleApps.clear();
-        for (AppInfo app : allApps) {
-            if (q.isEmpty()
-                    || app.label.toLowerCase(Locale.ROOT).contains(q)
-                    || app.packageName.toLowerCase(Locale.ROOT).contains(q)) {
-                visibleApps.add(app);
+            @Override public void onError(String message) {
+                Ui.toast(MainActivity.this, "图标目录加载失败：" + message + "，可稍后点击刷新");
             }
+        });
+
+        handleIntent(getIntent());
+    }
+
+    private LinearLayout buildBottomNav() {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setBackgroundColor(Ui.barBg(this));
+        bar.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 4));
+
+        int[] icons = {R.drawable.ic_nav_apps, R.drawable.ic_nav_ranking, R.drawable.ic_nav_mine};
+        String[] names = {getString(R.string.nav_apps), getString(R.string.nav_ranking), getString(R.string.nav_mine)};
+
+        for (int i = 0; i < 3; i++) {
+            final int idx = i;
+            LinearLayout item = new LinearLayout(this);
+            item.setOrientation(LinearLayout.VERTICAL);
+            item.setGravity(Gravity.CENTER);
+            item.setClickable(true);
+            item.setFocusable(true);
+
+            ImageView iv = new ImageView(this);
+            iv.setImageResource(icons[i]);
+            item.addView(iv, new LinearLayout.LayoutParams(Ui.dp(this, 25), Ui.dp(this, 25)));
+            tabIcons[i] = iv;
+
+            TextView tv = Ui.text(this, names[i], 11.5f, Ui.textSecondary(this));
+            tv.setGravity(Gravity.CENTER);
+            item.addView(tv, Ui.lpM(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 2, 0, 0));
+            tabLabels[i] = tv;
+
+            item.setOnClickListener(v -> switchTab(idx, true));
+            bar.addView(item, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         }
-        if (adapter != null) adapter.notifyDataSetChanged();
+        return bar;
     }
 
-    private void loadIconAsync(AppInfo app, ImageView target) {
-        target.setTag(app.packageName);
-        target.setImageDrawable(app.defaultIcon);
-        IO.execute(() -> {
-            Bitmap bmp = IconRepository.get(this, app.packageName);
-            MAIN.post(() -> {
-                if (app.packageName.equals(target.getTag()) && bmp != null) {
-                    target.setImageDrawable(new BitmapDrawable(getResources(), bmp));
-                }
-            });
-        });
+    private void updateBottomNavUi() {
+        boolean dark = Ui.isDark(this);
+        bottomNav.setBackgroundColor(Ui.barBg(this));
+        for (int i = 0; i < 3; i++) {
+            boolean sel = (i == currentTab);
+            int color = sel ? Ui.RED : (dark ? 0xFF8A8A8A : 0xFF888888);
+            tabIcons[i].setColorFilter(color);
+            tabLabels[i].setTextColor(sel ? Ui.RED : Ui.textSecondary(this));
+            tabLabels[i].setTypeface(tabLabels[i].getTypeface(), sel ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        }
     }
 
-    private void showAppDialog(AppInfo app) {
-        View view = LayoutInflater.from(this).inflate(R.layout.dialog_app, null);
-        ImageView iv = view.findViewById(R.id.iv_dialog_icon);
-        TextView tvLabel = view.findViewById(R.id.tv_dialog_label);
-        TextView tvPkg = view.findViewById(R.id.tv_dialog_pkg);
-        tvLabel.setText(app.label);
-        tvPkg.setText(app.iconUrl());
-        iv.setImageDrawable(app.defaultIcon);
-
-        IO.execute(() -> {
-            Bitmap bmp = IconRepository.get(this, app.packageName);
-            MAIN.post(() -> {
-                if (bmp != null) iv.setImageDrawable(new BitmapDrawable(getResources(), bmp));
-            });
-        });
-
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(app.label)
-                .setView(view)
-                .setPositiveButton(R.string.pin_shortcut, (d, w) -> pinShortcut(app))
-                .setNeutralButton(R.string.copy_url, (d, w) -> copyUrl(app.iconUrl()))
-                .setNegativeButton(android.R.string.cancel, null)
-                .create();
-        dialog.show();
+    public void switchTab(int idx) {
+        switchTab(idx, true);
     }
 
-    private void pinShortcut(AppInfo app) {
-        Intent launch = getPackageManager().getLaunchIntentForPackage(app.packageName);
-        if (launch == null) {
-            Toast.makeText(this, "无法启动该应用", Toast.LENGTH_SHORT).show();
+    private void switchTab(int idx, boolean announce) {
+        // 清空子页面栈
+        while (!backStack.isEmpty()) {
+            Page p = backStack.remove(backStack.size() - 1);
+            p.destroy();
+        }
+        contentFrame.removeAllViews();
+        currentTab = idx;
+
+        if (tabPages[idx] == null) {
+            if (idx == 0) tabPages[idx] = new AppsTab();
+            else if (idx == 1) tabPages[idx] = new RankingTab();
+            else tabPages[idx] = new MineTab();
+        }
+        View v = tabPages[idx].getView(this);
+        contentFrame.addView(v, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        bottomNav.setVisibility(View.VISIBLE);
+        updateBottomNavUi();
+        tabPages[idx].onShow();
+    }
+
+    /** 打开「应用」页并切换到指定子标签（0=手机应用，1=在线图标库）。 */
+    public void openAppsSubTab(int subTab) {
+        if (currentTab != 0 || !backStack.isEmpty()) {
+            switchTab(0, false);
+        }
+        if (tabPages[0] instanceof AppsTab) {
+            ((AppsTab) tabPages[0]).selectSubTab(subTab);
+        }
+    }
+
+    public void pushPage(Page p) {
+        View v = p.getView(this);
+        contentFrame.addView(v, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        backStack.add(p);
+        bottomNav.setVisibility(View.GONE);
+        p.onShow();
+    }
+
+    public void popPage() {
+        if (backStack.isEmpty()) return;
+        Page top = backStack.remove(backStack.size() - 1);
+        if (top.view != null) contentFrame.removeView(top.view);
+        top.destroy();
+        if (backStack.isEmpty()) {
+            bottomNav.setVisibility(View.VISIBLE);
+            updateBottomNavUi();
+            if (tabPages[currentTab] != null) tabPages[currentTab].onShow();
+        } else {
+            Page now = backStack.get(backStack.size() - 1);
+            now.onShow();
+        }
+    }
+
+    public void reloadCurrentTab() {
+        if (tabPages[currentTab] != null) {
+            contentFrame.removeView(tabPages[currentTab].view);
+            tabPages[currentTab].destroy();
+            tabPages[currentTab] = null;
+        }
+        if (backStack.isEmpty()) {
+            if (tabPages[currentTab] == null) {
+                if (currentTab == 0) tabPages[currentTab] = new AppsTab();
+                else if (currentTab == 1) tabPages[currentTab] = new RankingTab();
+                else tabPages[currentTab] = new MineTab();
+            }
+            View v = tabPages[currentTab].getView(this);
+            contentFrame.addView(v, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            tabPages[currentTab].onShow();
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (!backStack.isEmpty()) {
+            Page top = backStack.get(backStack.size() - 1);
+            if (top.handleBack()) return;
+            popPage();
             return;
         }
-        ShortcutManager sm = getSystemService(ShortcutManager.class);
-        if (sm == null || !sm.isRequestPinShortcutSupported()) {
-            Toast.makeText(this, "当前桌面不支持固定快捷方式", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        IO.execute(() -> {
-            Bitmap bmp = IconRepository.get(this, app.packageName);
-            MAIN.post(() -> {
-                ShortcutInfo.Builder b = new ShortcutInfo.Builder(this, "icon_" + app.packageName)
-                        .setActivity(new android.content.ComponentName(this, MainActivity.class))
-                        .setShortLabel(app.label)
-                        .setLongLabel(app.label)
-                        .setIntent(launch);
-                if (bmp != null) b.setIcon(Icon.createWithBitmap(bmp));
-                sm.requestPinShortcut(b.build(), null);
-                Toast.makeText(this, "已请求在桌面创建快捷方式", Toast.LENGTH_SHORT).show();
-            });
-        });
+        super.onBackPressed();
     }
 
-    private void copyUrl(String url) {
-        ClipboardManager cm = getSystemService(ClipboardManager.class);
-        if (cm != null) {
-            cm.setPrimaryClip(ClipData.newPlainText("icon_url", url));
-            Toast.makeText(this, "已复制图标直链", Toast.LENGTH_SHORT).show();
-        }
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        handleIntent(intent);
     }
 
-    private class AppAdapter extends BaseAdapter {
-        @Override public int getCount() { return visibleApps.size(); }
-        @Override public Object getItem(int position) { return visibleApps.get(position); }
-        @Override public long getItemId(int position) { return position; }
-
-        @Override
-        public View getView(int position, View convertView, ViewGroup parent) {
-            View v = convertView;
-            ViewHolder h;
-            if (v == null) {
-                v = LayoutInflater.from(MainActivity.this).inflate(R.layout.list_item_app, parent, false);
-                h = new ViewHolder(v);
-                v.setTag(h);
-            } else {
-                h = (ViewHolder) v.getTag();
+    private void handleIntent(Intent intent) {
+        if (intent == null) return;
+        Uri data = intent.getData();
+        if (data != null && "smartisaniconfree".equals(data.getScheme()) && "launch".equals(data.getHost())) {
+            String pkg = data.getQueryParameter("pkg");
+            if (pkg != null) {
+                ShortcutHelper.launchPackage(this, pkg);
+                finish();
             }
-            AppInfo app = visibleApps.get(position);
-            h.label.setText(app.label);
-            h.pkg.setText(app.packageName);
-            loadIconAsync(app, h.icon);
-            return v;
+        } else if (intent.getBooleanExtra("open_about", false)) {
+            intent.removeExtra("open_about");
+            pushPage(DetailPages.aboutPage());
         }
     }
 
-    private static class ViewHolder {
-        final ImageView icon;
-        final TextView label;
-        final TextView pkg;
-        ViewHolder(View v) {
-            icon = v.findViewById(R.id.iv_icon);
-            label = v.findViewById(R.id.tv_label);
-            pkg = v.findViewById(R.id.tv_pkg);
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+    }
+
+    @Override
+    protected void onDestroy() {
+        while (!backStack.isEmpty()) backStack.remove(backStack.size() - 1).destroy();
+        for (int i = 0; i < tabPages.length; i++) {
+            if (tabPages[i] != null) {
+                tabPages[i].destroy();
+                tabPages[i] = null;
+            }
         }
+        super.onDestroy();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateBottomNavUi();
+        if (backStack.isEmpty() && tabPages[currentTab] != null) tabPages[currentTab].onShow();
+        else if (!backStack.isEmpty()) backStack.get(backStack.size() - 1).onShow();
     }
 }
