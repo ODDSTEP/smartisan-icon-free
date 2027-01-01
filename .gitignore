@@ -1,6 +1,18 @@
-.gradle/
-build/
-app/build/
-local.properties
-*.iml
+# 通用垃圾文件
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+# IDE
 .idea/
+.vscode/
+# 签名/产物类敏感文件防误提交
+*.apk
+*.jks
+*.keystore
+*.p12
