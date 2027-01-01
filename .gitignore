@@ -1,4 +1,11 @@
-# 通用垃圾文件
+# Android 项目(原有规则, 恢复)
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+# 通用垃圾文件 (审计 L-2 补充)
 .DS_Store
 Thumbs.db
 desktop.ini
@@ -8,9 +15,6 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
-# IDE
-.idea/
-.vscode/
 # 签名/产物类敏感文件防误提交
 *.apk
 *.jks
